@@ -1,0 +1,67 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  lint-and-test:
+    runs-on: ubuntu-latest
+
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: rootpassword
+          MYSQL_DATABASE: devjournal
+          MYSQL_USER: devjournal_user
+          MYSQL_PASSWORD: password
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h localhost"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=5
+
+    env:
+      DATABASE_URL: mysql://devjournal_user:password@localhost:3306/devjournal
+      GITHUB_CLIENT_ID: test
+      GITHUB_CLIENT_SECRET: test
+      GITHUB_CALLBACK_URL: http://localhost:4000/auth/github/callback
+      SESSION_SECRET: test-secret
+      TOKEN_ENCRYPTION_KEY: 04b40202105e2b872f771948b389711bb8d57404ebc51b3b693f0f53a5a33caa
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      - name: Generate Prisma client
+        run: pnpm --filter @dev-journal/api prisma:generate
+
+      - name: Run migrations
+        run: pnpm --filter @dev-journal/api prisma migrate deploy
+
+      - name: Lint API
+        run: pnpm --filter @dev-journal/api lint
+
+      - name: Lint Web
+        run: pnpm --filter @dev-journal/web lint
+
+      - name: Test API
+        run: pnpm --filter @dev-journal/api test
+
+      - name: Build Web
+        run: pnpm --filter @dev-journal/web build

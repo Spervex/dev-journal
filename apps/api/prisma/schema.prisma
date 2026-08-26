@@ -1,0 +1,61 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id          String   @id @default(uuid())
+  githubId    String   @unique
+  username    String
+  avatarUrl   String?
+  accessToken String   // encrypted at rest before storing
+  repos       Repo[]
+  summaries   Summary[]
+  createdAt   DateTime @default(now())
+}
+
+model Repo {
+  id        String   @id @default(uuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  fullName  String
+  isTracked Boolean  @default(true)
+  commits   Commit[]
+
+  @@unique([userId, fullName])
+}
+
+model Commit {
+  id            String        @id @default(uuid())
+  repoId        String
+  repo          Repo          @relation(fields: [repoId], references: [id])
+  sha           String
+  message       String
+  authoredAt    DateTime
+  url           String
+  journalEntry  JournalEntry?
+
+  @@unique([repoId, sha])
+}
+
+model JournalEntry {
+  id        String   @id @default(uuid())
+  commitId  String   @unique
+  commit    Commit   @relation(fields: [commitId], references: [id])
+  note      String
+  createdAt DateTime @default(now())
+}
+
+model Summary {
+  id          String   @id @default(uuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id])
+  weekStart   DateTime
+  weekEnd     DateTime
+  content     String
+  generatedAt DateTime @default(now())
+}
