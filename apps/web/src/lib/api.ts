@@ -6,6 +6,9 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
     const body = await res.json().catch(() => null);
     throw new Error(body?.error ?? `Request failed (${res.status})`);
   }
+  if (res.status === 204 || res.headers.get("content-length") === "0") {
+    return undefined as T;
+  }
   return res.json();
 }
 
@@ -89,4 +92,6 @@ export const api = {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ weekStart }),
     }),
+  deleteSummary: (summaryId: string) =>
+    request(`/summary/${summaryId}`, { method: "DELETE" }),
 };

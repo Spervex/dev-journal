@@ -14,5 +14,8 @@ export const config = {
   githubCallbackUrl: required("GITHUB_CALLBACK_URL"),
   sessionSecret: required("SESSION_SECRET"),
   tokenEncryptionKey: required("TOKEN_ENCRYPTION_KEY"),
+  aiBaseUrl: process.env.AI_BASE_URL ?? "http://localhost:11434/v1",
+  aiApiKey: process.env.AI_API_KEY ?? "ollama",
+  aiModel: process.env.AI_MODEL ?? "llama3.2",
   redisUrl: process.env.REDIS_URL ?? "redis://localhost:6379",
 };

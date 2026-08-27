@@ -12,11 +12,14 @@ summaryRouter.post(
   requireAuth,
   validateBody(generateSummaryRequestSchema),
   async (req, res) => {
-    const summary = await generateWeeklySummary(
+    const result = await generateWeeklySummary(
       (req.user as any).id,
       req.body.weekStart,
     );
-    res.status(201).json(summary);
+    if (result === null) {
+      return res.status(404).json({ error: "No commits found for this week" });
+    }
+    res.status(201).json(result);
   },
 );
 
@@ -26,4 +29,11 @@ summaryRouter.get("/", requireAuth, async (req, res) => {
     orderBy: { weekStart: "desc" },
   });
   res.json(summaries);
+});
+
+summaryRouter.delete("/:summaryId", requireAuth, async (req, res) => {
+  await prisma.summary.deleteMany({
+    where: { id: req.params.summaryId, userId: (req.user as any).id },
+  });
+  res.status(204).end();
 });

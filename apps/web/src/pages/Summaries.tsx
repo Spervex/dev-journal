@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useSummaries, useGenerateSummary } from "../hooks/useSummary";
+import { useSummaries, useGenerateSummary, useDeleteSummary } from "../hooks/useSummary";
 import { useToast } from "../components/Toast";
 import { Link } from "react-router-dom";
 import type { Summary } from "../lib/api";
@@ -7,6 +7,7 @@ import type { Summary } from "../lib/api";
 export function Summaries() {
   const { data: summaries, isLoading } = useSummaries();
   const generateSummary = useGenerateSummary();
+  const deleteSummary = useDeleteSummary();
   const { showError, showSuccess } = useToast();
   const [weekStart, setWeekStart] = useState(() => {
     const now = new Date();
@@ -21,6 +22,19 @@ export function Summaries() {
     if (!weekStart) return;
     generateSummary.mutate(weekStart, {
       onSuccess: () => showSuccess("Summary generated"),
+      onError: (err: Error) => {
+        if (err.message.includes("404")) {
+          showError("No commits found for this week");
+        } else {
+          showError(err.message);
+        }
+      },
+    });
+  };
+
+  const handleDelete = (summaryId: string) => {
+    deleteSummary.mutate(summaryId, {
+      onSuccess: () => showSuccess("Summary deleted"),
       onError: (err: Error) => showError(err.message),
     });
   };
@@ -62,9 +76,18 @@ export function Summaries() {
             <span className="font-semibold">
               {new Date(s.weekStart).toLocaleDateString()} - {new Date(s.weekEnd).toLocaleDateString()}
             </span>
-            <span className="text-xs text-gray-400">
-              Generated {new Date(s.generatedAt).toLocaleString()}
-            </span>
+            <div className="flex items-center gap-3">
+              <span className="text-xs text-gray-400">
+                Generated {new Date(s.generatedAt).toLocaleString()}
+              </span>
+              <button
+                onClick={() => handleDelete(s.id)}
+                disabled={deleteSummary.isPending}
+                className="text-xs text-red-500 hover:text-red-700 transition-colors"
+              >
+                Delete
+              </button>
+            </div>
           </div>
           <pre className="whitespace-pre-wrap font-sans text-sm">{s.content}</pre>
         </div>

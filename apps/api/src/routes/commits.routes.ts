@@ -35,6 +35,12 @@ commitsRouter.post(
   requireAuth,
   validateBody(journalEntrySchema.pick({ note: true })),
   async (req, res) => {
+    if (!req.body.note) {
+      await prisma.journalEntry.deleteMany({
+        where: { commitId: req.params.commitId },
+      });
+      return res.json(null);
+    }
     const entry = await prisma.journalEntry.upsert({
       where: { commitId: req.params.commitId },
       update: { note: req.body.note },

@@ -14,7 +14,7 @@ export type Commit = z.infer<typeof commitSchema>;
 export const journalEntrySchema = z.object({
   id: z.string().uuid(),
   commitId: z.string().uuid(),
-  note: z.string().min(1).max(2000),
+  note: z.string().max(2000),
   createdAt: z.coerce.date(),
 });
 

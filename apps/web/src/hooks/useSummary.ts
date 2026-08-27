@@ -27,3 +27,11 @@ export function useGenerateSummary() {
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ["summaries"] }),
   });
 }
+
+export function useDeleteSummary() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (summaryId: string) => api.deleteSummary(summaryId),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["summaries"] }),
+  });
+}

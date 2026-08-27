@@ -56,6 +56,6 @@ model Summary {
   user        User     @relation(fields: [userId], references: [id])
   weekStart   DateTime
   weekEnd     DateTime
-  content     String
+  content     String   @db.Text
   generatedAt DateTime @default(now())
 }
