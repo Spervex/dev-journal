@@ -81,6 +81,12 @@ export function Summaries() {
                 Generated {new Date(s.generatedAt).toLocaleString()}
               </span>
               <button
+                onClick={() => navigator.clipboard.writeText(s.content).then(() => showSuccess("Copied to clipboard"))}
+                className="text-xs text-blue-600 hover:text-blue-800 transition-colors"
+              >
+                Copy
+              </button>
+              <button
                 onClick={() => handleDelete(s.id)}
                 disabled={deleteSummary.isPending}
                 className="text-xs text-red-500 hover:text-red-700 transition-colors"
